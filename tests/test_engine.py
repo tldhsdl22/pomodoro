@@ -1,4 +1,4 @@
-from pomodoro.engine import PomodoroEngine, Phase, Transition
+from pomodoro.engine import PomodoroEngine, Phase, Transition, SessionEnd
 
 
 def make_engine(**kw):
@@ -56,3 +56,16 @@ def test_initial_state():
     assert e.remaining == 2
     assert e.completed_work == 0
     assert e.total_elapsed == 0
+
+
+def test_session_end_when_total_reached():
+    e = make_engine(work_seconds=10, total_seconds=3)
+    assert e.tick() is None       # elapsed 1
+    assert e.tick() is None       # elapsed 2
+    assert e.tick() == SessionEnd()  # elapsed 3 -> 종료
+
+
+def test_no_session_end_when_total_none():
+    e = make_engine(work_seconds=2, total_seconds=None)
+    for _ in range(20):
+        assert not isinstance(e.tick(), SessionEnd)

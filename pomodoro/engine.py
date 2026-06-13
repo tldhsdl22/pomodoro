@@ -42,6 +42,8 @@ class PomodoroEngine:
     def tick(self):
         self.remaining -= 1
         self.total_elapsed += 1
+        if self.total_seconds is not None and self.total_elapsed >= self.total_seconds:
+            return SessionEnd()
         if self.remaining > 0:
             return None
         finished = self.phase
