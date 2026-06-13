@@ -31,3 +31,28 @@ class PomodoroEngine:
         self.remaining = work_seconds
         self.completed_work = 0
         self.total_elapsed = 0
+
+    def _duration(self, phase):
+        return {
+            Phase.WORK: self.work_seconds,
+            Phase.SHORT_BREAK: self.short_break_seconds,
+            Phase.LONG_BREAK: self.long_break_seconds,
+        }[phase]
+
+    def tick(self):
+        self.remaining -= 1
+        self.total_elapsed += 1
+        if self.remaining > 0:
+            return None
+        finished = self.phase
+        if finished == Phase.WORK:
+            self.completed_work += 1
+            if self.completed_work % self.cycles_before_long == 0:
+                nxt = Phase.LONG_BREAK
+            else:
+                nxt = Phase.SHORT_BREAK
+        else:
+            nxt = Phase.WORK
+        self.phase = nxt
+        self.remaining = self._duration(nxt)
+        return Transition(finished, nxt)
