@@ -40,7 +40,7 @@ def render(engine):
     color = COLORS[engine.phase]
     label = LABELS[engine.phase]
     m, s = divmod(max(engine.remaining, 0), 60)
-    sys.stdout.write(f"\r{color}{label} {m:02d}:{s:02d}{RESET}  ")
+    sys.stdout.write(f"\r{color}{label} {m:02d}:{s:02d}{RESET}\033[K")
     sys.stdout.flush()
 
 
@@ -50,7 +50,7 @@ def main(argv=None):
         work_seconds=args.work * 60,
         short_break_seconds=args.short_break * 60,
         long_break_seconds=args.long_break * 60,
-        total_seconds=args.total * 60 if args.total else None,
+        total_seconds=args.total * 60 if args.total is not None else None,
     )
     try:
         render(engine)
